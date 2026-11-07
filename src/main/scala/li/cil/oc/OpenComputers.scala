@@ -10,6 +10,7 @@ import li.cil.oc.common.openprinter.OpenPrinter
 import li.cil.oc.common.recipe.Recipes
 import li.cil.oc.common.{IMC, Proxy}
 import li.cil.oc.integration.Mods
+import li.cil.oc.integration.tfmg.converter.TFMGConverterContent
 import li.cil.oc.server.command.CommandHandler
 import li.cil.oc.server.loot.LootFunctions
 import li.cil.oc.util.ThreadPoolFactory
@@ -18,7 +19,7 @@ import net.neoforged.bus.api.{IEventBus, SubscribeEvent}
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.{FMLCommonSetupEvent, InterModProcessEvent}
 import net.neoforged.fml.loading.FMLPaths
-import net.neoforged.fml.{InterModComms, ModContainer}
+import net.neoforged.fml.{InterModComms, ModContainer, ModList}
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforgespi.Environment
 import org.apache.logging.log4j.{LogManager, Logger}
@@ -73,6 +74,8 @@ class OpenComputers(modBus: IEventBus, modContainer: ModContainer) {
   modBus.addListener(EntityTypes.onAttributeCreation)
   MenuTypes.MENU.register(modBus)
   OpenPrinter.init(modBus, modContainer)
+  // TFMG content extends TFMG classes, so it is only registered when TFMG is present.
+  if (ModList.get.isLoaded(Mods.IDs.TFMG)) TFMGConverterContent.init(modBus)
   modBus.register(CreativeTab)
   OpenComputers.instance = Some(this)
   modBus.register(OpenComputers.proxy)

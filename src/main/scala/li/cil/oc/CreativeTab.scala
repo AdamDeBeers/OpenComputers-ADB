@@ -9,6 +9,9 @@ import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.neoforge.registries.{DeferredRegister, DeferredHolder}
 import li.cil.oc.integration.opencomputers.ModOpenComputers
 import li.cil.oc.common.openprinter.OpenPrinter
+import li.cil.oc.integration.Mods
+import li.cil.oc.integration.tfmg.converter.TFMGConverterContent
+import net.neoforged.fml.ModList
 
 object CreativeTab {
   val CREATIVE_TABS: DeferredRegister[CreativeModeTab] =
@@ -26,6 +29,7 @@ object CreativeTab {
     if (event.getTabKey == MAIN.getKey) {
       OCItems.decorateCreativeTab(event, ModOpenComputers.hasRedstoneCardT2)
       OpenPrinter.addCreativeItems(event)
+      if (ModList.get.isLoaded(Mods.IDs.TFMG)) TFMGConverterContent.addCreativeItems(event)
     } else if (event.getTabKey == CreativeModeTabs.TOOLS_AND_UTILITIES) {
       event.accept(OCItems.createChargedHoverBoots())
     }

@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tfmg"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "tfmg:capacitor"
+    },
+    "W": {
+      "item": "tfmg:copper_wire"
+    },
+    "H": {
+      "item": "tfmg:heavy_machinery_casing"
+    },
+    "M": {
+      "item": "tfmg:electromagnetic_coil"
+    }
+  },
+  "pattern": [
+    " C ",
+    "WHW",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "opencomputers:tfmg_converter"
+  }
+}
