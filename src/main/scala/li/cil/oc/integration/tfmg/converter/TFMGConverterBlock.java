@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.neoforged.neoforge.capabilities.Capabilities;
 
 /**
  * Converts TFMG electricity into Forge Energy.
@@ -40,11 +41,40 @@ public class TFMGConverterBlock extends HorizontalDirectionalBlock implements IB
         builder.add(FACING);
     }
 
-    // The output side faces away from the player, so placing the converter while looking at
-    // the target energy storage connects it to that storage.
+    /**
+     * Orients the converter from its surroundings, so it works regardless of which neighbour
+     * the player clicked: the input side turns towards a TFMG block that can connect to it,
+     * otherwise the output side turns towards a clicked energy storage. Without either, the
+     * output side faces away from the player.
+     */
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        final Level level = context.getLevel();
+        final BlockPos pos = context.getClickedPos();
+        final Direction clickedFace = context.getClickedFace();
+
+        if (clickedFace.getAxis().isHorizontal()) {
+            final BlockPos against = pos.relative(clickedFace.getOpposite());
+            if (connectsElectrically(level, against, clickedFace)) {
+                return defaultBlockState().setValue(FACING, clickedFace);
+            }
+            if (level.getCapability(Capabilities.EnergyStorage.BLOCK, against, clickedFace) != null) {
+                return defaultBlockState().setValue(FACING, clickedFace.getOpposite());
+            }
+        }
+
+        for (final Direction direction : Direction.Plane.HORIZONTAL) {
+            if (connectsElectrically(level, pos.relative(direction), direction.getOpposite())) {
+                return defaultBlockState().setValue(FACING, direction.getOpposite());
+            }
+        }
+
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+    }
+
+    // Whether the TFMG block at the given position accepts a connection on the given side.
+    private static boolean connectsElectrically(final Level level, final BlockPos pos, final Direction side) {
+        return level.getBlockEntity(pos) instanceof IElectric electric && electric.hasElectricitySlot(side);
     }
 
     @Override
@@ -58,11 +88,18 @@ public class TFMGConverterBlock extends HorizontalDirectionalBlock implements IB
         IBE.onRemove(state, level, pos, newState);
     }
 
-    // Rotating in place would leave the TFMG network connection on the old side, so the
-    // wrench only picks the block up (sneak) and never rotates it.
+    // Rotates clockwise. The block entity detaches from the network on the old input side
+    // before the facing changes, so the connection moves with the input side.
     @Override
     public InteractionResult onWrenched(final BlockState state, final UseOnContext context) {
-        return InteractionResult.PASS;
+        final Level level = context.getLevel();
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        final BlockPos pos = context.getClickedPos();
+        withBlockEntityDo(level, pos, be -> be.reorient(state.getValue(FACING).getClockWise()));
+        IWrenchable.playRotateSound(level, pos);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
